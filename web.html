@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Rincón del Plato - Menaje del Hogar</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="logo" onclick="showSection('inicio')">El Rincón del Plato</div>
+            <div class="user-actions">
+                <button class="icon-btn" onclick="showSection('favoritos')" title="Favoritos">Favoritos <span id="fav-count" class="badge" style="display:none;">0</span></button>
+                <button class="icon-btn" onclick="showSection('carrito')" title="Cesta">Cesta <span id="cart-count" class="badge" style="display:none;">0</span></button>
+                <button class="icon-btn menu-toggle" onclick="toggleMenu()">☰</button>
+            </div>
+        </div>
+        <nav id="navbar">
+            <a onclick="showSection('inicio')" class="active" id="nav-inicio">Inicio</a>
+            <a onclick="showCatalog('cocina')" id="nav-cocina">Cocina</a>
+            <a onclick="showCatalog('comedor')" id="nav-comedor">Comedor</a>
+            <a onclick="showCatalog('café y té')" id="nav-café-y-té">Café y Té</a>
+            <a onclick="showCatalog('ninos')" id="nav-ninos">Niños</a>
+        </nav>
+    </header>
+
+    <!-- MODAL 1: POLÍTICA SOBRE COOKIES Y CONFIGURACIÓN -->
+    <div id="cookie-banner" class="cookie-banner-overlay" style="display: none;">
+        <div class="cookie-modal-card">
+            <!-- Vista Principal -->
+            <div id="cookie-main-view">
+                <h3>POLÍTICA SOBRE COOKIES</h3>
+                <p>
+                    El Rincón del Plato S.L. utiliza cookies y otras tecnologías similares, propias y de terceros, para fines técnicos o funcionales (permitiendo la navegación en la web y la gestión de la cesta), de personalización y analíticos (conocer el funcionamiento y uso de la web para su optimización), así como para mostrarte contenidos adaptados a tus hábitos de navegación.
+                </p>
+                <p class="cookie-subtext">
+                    Para administrar o deshabilitar estas cookies haz clic en <i>"Configurar Cookies"</i>.<br>
+                    <a onclick="verPoliticaDesdeModal('cookies')">Política de Cookies</a>
+                </p>
+                <div class="cookie-actions-bar">
+                    <div class="cookie-actions-left">
+                        <button type="button" class="btn-cookie-outline" onclick="mostrarPanelConfiguracionCookies()">CONFIGURAR COOKIES</button>
+                        <button type="button" class="btn-cookie-dark" onclick="rechazarCookies()">RECHAZAR TODAS</button>
+                    </div>
+                    <button type="button" class="btn-cookie-dark" onclick="aceptarCookies()">ACEPTAR TODAS</button>
+                </div>
+            </div>
+
+            <!-- Vista Configuración Granular de Cookies -->
+            <div id="cookie-config-view" style="display: none;">
+                <h3>CONFIGURACIÓN DE COOKIES</h3>
+                <p class="cookie-config-intro">
+                    Puedes seleccionar qué categorías de cookies deseas permitir en este sitio web. Las cookies técnicas son estrictamente necesarias para el funcionamiento básico de la tienda y permanecen siempre activas.
+                </p>
+
+                <div class="cookie-category-list">
+                    <div class="cookie-category-item">
+                        <div class="cookie-category-info">
+                            <strong>Cookies técnicas o estrictamente necesarias</strong>
+                            <span>Imprescindibles para la navegación básica, la gestión de la cesta y el control de privacidad.</span>
+                        </div>
+                        <span class="cookie-always-active">Siempre activas</span>
+                    </div>
+
+                    <div class="cookie-category-item">
+                        <div class="cookie-category-info">
+                            <strong>Cookies de preferencias o personalización</strong>
+                            <span>Permiten recordar parámetros seleccionados como idioma, región o preferencias visuales.</span>
+                        </div>
+                        <label class="cookie-switch">
+                            <input type="checkbox" id="cookie-pref">
+                            <span class="cookie-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="cookie-category-item">
+                        <div class="cookie-category-info">
+                            <strong>Cookies de análisis o medición</strong>
+                            <span>Nos ayudan a comprender cómo interactúan los visitantes con la tienda para mejorar su rendimiento.</span>
+                        </div>
+                        <label class="cookie-switch">
+                            <input type="checkbox" id="cookie-analytics">
+                            <span class="cookie-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="cookie-category-item">
+                        <div class="cookie-category-info">
+                            <strong>Cookies de publicidad comportamental</strong>
+                            <span>Almacenan información sobre hábitos de navegación para mostrar recomendaciones personalizadas.</span>
+                        </div>
+                        <label class="cookie-switch">
+                            <input type="checkbox" id="cookie-ads">
+                            <span class="cookie-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="cookie-actions-bar">
+                    <div class="cookie-actions-left">
+                        <button type="button" class="btn-cookie-outline" onclick="volverVistaPrincipalCookies()">← VOLVER</button>
+                        <button type="button" class="btn-cookie-outline" onclick="guardarConfiguracionCookies()">GUARDAR CONFIGURACIÓN</button>
+                    </div>
+                    <button type="button" class="btn-cookie-dark" onclick="aceptarCookies()">ACEPTAR TODAS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ACEPTACIÓN DE LA POLÍTICA DE PRIVACIDAD (TRAS CONFIGURAR/ACEPTAR COOKIES) -->
+    <div id="privacy-banner" class="cookie-banner-overlay" style="display: none;">
+        <div class="cookie-modal-card">
+            <h3>POLÍTICA DE PRIVACIDAD</h3>
+            <p>
+                Antes de continuar navegando por <strong>El Rincón del Plato</strong>, te informamos de que <strong>El Rincón del Plato S.L.</strong> tratará los datos personales que nos facilites únicamente para gestionar tus pedidos, atender tus consultas y garantizar el correcto funcionamiento del sitio web, conforme al Reglamento General de Protección de Datos (RGPD) y la LOPDGDD.
+            </p>
+            <p class="cookie-subtext">
+                Puedes consultar toda la información sobre el responsable del tratamiento, finalidades, plazos de conservación y ejercicio de tus derechos (ARCO-POL) en nuestra <a onclick="verPoliticaDesdeModal('privacidad')">Política de Privacidad</a>.
+            </p>
+
+            <label class="privacy-check-label">
+                <input type="checkbox" id="check-acepto-privacidad" onchange="toggleBotonPrivacidad()">
+                <span>He leído y acepto la <strong>Política de Privacidad</strong> de El Rincón del Plato S.L.</span>
+            </label>
+
+            <div class="cookie-actions-bar" style="justify-content: flex-end; margin-top: 22px;">
+                <button type="button" id="btn-aceptar-privacidad" class="btn-cookie-dark btn-cookie-disabled" disabled onclick="aceptarPoliticaPrivacidad()">ACEPTAR Y CONTINUAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: RETO NAVIDEÑO AL TRAMITAR PEDIDO (ANTES DE INTRODUCIR DATOS DE PAGO) -->
+    <div id="christmas-quiz-modal" class="christmas-modal-overlay" style="display: none;">
+        <div class="christmas-modal-card">
+            <div class="christmas-modal-top">
+                <span class="christmas-badge">🎄 ESPECIAL NAVIDAD • 10 % DE DESCUENTO</span>
+                <button type="button" class="christmas-close-btn" onclick="cerrarModalRetoNavidad()" title="Cerrar">×</button>
+            </div>
+
+            <h3 class="christmas-modal-title">¡Consigue un 10 % de descuento en tu pedido!</h3>
+            <p class="christmas-intro">Por ser Navidad, responde correctamente a esta pregunta antes de continuar con tus datos y el pago y obtén un <strong>10 % de descuento inmediato</strong>:</p>
+
+            <div class="christmas-question-panel">
+                <p id="christmas-question-text" class="christmas-question"></p>
+                <div id="christmas-options-container" class="christmas-options-grid"></div>
+            </div>
+
+            <div id="christmas-quiz-feedback" class="christmas-feedback" style="display: none;"></div>
+
+            <div class="christmas-modal-footer">
+                <button type="button" id="btn-skip-christmas" class="btn-christmas-skip" onclick="continuarACheckout()">Continuar sin responder →</button>
+                <button type="button" id="btn-continue-christmas" class="btn-christmas-continue" style="display: none;" onclick="continuarACheckout()">Continuar a Finalizar Compra →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRA FLOTANTE SI EL USUARIO ENTRA A LEER EL TEXTO LEGAL DESDE LOS MODALES -->
+    <div id="legal-reading-bar" class="legal-reading-bar" style="display: none;">
+        <span>Estás consultando el texto legal. Cuando termines, vuelve para completar tus preferencias:</span>
+        <button type="button" class="btn-cookie-dark" onclick="volverAlModalPendiente()">Volver y aceptar</button>
+    </div>
+
+    <div id="toast" class="toast">Producto añadido a la cesta</div>
+
+    <main>
+        <!-- AVISO SUPERIOR AL AÑADIR PRODUCTO A LA CESTA -->
+        <div id="added-cart-banner" class="added-cart-banner" style="display: none;">
+            <div class="added-cart-left">
+                <span class="added-cart-check">✓</span>
+                <span id="added-cart-text"></span>
+            </div>
+            <a class="added-cart-link" onclick="irAVerCestaDesdeBanner()">Ver cesta</a>
+        </div>
+
+        <div id="breadcrumbs" class="breadcrumbs" style="display: none;"></div>
+
+        <!-- SECCIÓN INICIO -->
+        <section id="inicio" class="section-content active">
+            <div class="hero">
+                <h2>El alma de tu hogar en cada rincón</h2>
+                <p>Descubre colecciones diseñadas para disfrutar el día a día.</p>
+                <button class="btn" style="width: auto; padding: 15px 30px; margin-top: 20px;" onclick="showCatalog('todos')">Ver Colección Completa</button>
+            </div>
+            
+            <div class="section-header">
+                <h2 class="section-title">Productos Destacados</h2>
+            </div>
+            <div class="products-grid" id="home-products"></div>
+
+            <!-- SECCIÓN DE RESEÑAS -->
+            <div class="section-header" style="margin-top: 60px;">
+                <h2 class="section-title">Opiniones de Nuestros Clientes</h2>
+            </div>
+            <div class="reviews-grid">
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-author">Alejandra G.</div>
+                    <span class="review-verified">✓ Compra verificada</span>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">★★★★✰</div>
+                    <div class="review-author">Iker G.</div>
+                    <span class="review-verified">✓ Compra verificada</span>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">★★✰✰✰</div>
+                    <div class="review-author">Paloma F.</div>
+                    <span class="review-verified">✓ Compra verificada</span>
+                </div>
+                    <div class="review-card">
+                    <div class="review-stars">★★★★✰</div>
+                    <div class="review-author">Laura I.</div>
+                    <span class="review-verified">✓ Compra verificada</span>
+                </div>
+                    <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-author">Mauri H.</div>
+                    <span class="review-verified">✓ Compra verificada</span>
+                </div>
+                    <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-author">Emilio D.</div>
+                    <span class="review-verified">✓ Compra verificada</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN CATÁLOGOS -->
+        <section id="catalogo" class="section-content">
+            <div class="section-header">
+                <h2 class="section-title" id="catalogo-titulo">Catálogo</h2>
+            </div>
+            <div class="products-grid" id="catalogo-productos"></div>
+        </section>
+
+        <!-- SECCIÓN FICHA DE PRODUCTO -->
+        <section id="detalle-producto" class="section-content"></section>
+
+        <!-- SECCIÓN CARRITO -->
+        <section id="carrito" class="section-content">
+            <div class="section-header">
+                <h2 class="section-title">Tu Cesta</h2>
+            </div>
+            <div id="cart-items-container"></div>
+            <div id="cart-summary-container" style="background: white; padding: 25px; border-radius: 15px; margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: none;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1.1rem;">
+                    <span>Subtotal (Base Imponible):</span>
+                    <span id="cart-subtotal" style="font-weight: 500;">0,00 €</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 1.1rem; border-bottom: 1px solid var(--secondary-color); padding-bottom: 15px;">
+                    <span>IVA (21% Incluido):</span>
+                    <span id="cart-iva" style="font-weight: 500;">0,00 €</span>
+                </div>
+                <div id="cart-discount-row" style="display: none; justify-content: space-between; margin-bottom: 12px; font-size: 1rem; color: #1E6B3B; font-weight: 600;">
+                    <span>🎄 Descuento Navidad (-10 %):</span>
+                    <span id="cart-discount-amount">-0,00 €</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 1.5rem; font-weight: bold; color: var(--primary-color);">
+                    <span>Total a Pagar:</span>
+                    <span id="cart-total">0,00 €</span>
+                </div>
+
+                <!-- CASILLA OBLIGATORIA DE CONDICIONES GENERALES DE CONTRATACIÓN EN LA CESTA -->
+                <div class="cart-cgc-box" id="cart-cgc-box">
+                    <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 0.95rem;">
+                        <input type="checkbox" id="check-acepto-cgc-cesta" onchange="limpiarErrorCgcCesta()" style="margin-top: 4px; transform: scale(1.2); accent-color: var(--primary-color); cursor: pointer;">
+                        <span>He leído y acepto los <a onclick="showSection('terminos-condiciones')" style="color: var(--primary-color); text-decoration: underline; cursor: pointer; font-weight: 600;">Términos y Condiciones Generales de Contratación</a>.</span>
+                    </label>
+                    <p id="cgc-cesta-error" class="cgc-error-msg" style="display: none;">
+                        Debes leer y aceptar los Términos y Condiciones Generales de Contratación antes de tramitar el pedido.
+                    </p>
+                </div>
+
+                <div id="checkout-btn-container" style="text-align: right; margin-top: 20px;">
+                    <button class="btn" style="width: 100%; padding: 15px; font-size: 1.1rem;" onclick="irAlCheckout()">Tramitar Pedido Seguro</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN CHECKOUT (2 PASOS: DATOS PERSONALES -> PASARELA DE PAGO) -->
+        <section id="checkout" class="section-content">
+            <div class="section-header">
+                <h2 class="section-title" id="checkout-main-title">Finalizar Compra</h2>
+            </div>
+
+            <!-- Indicador de Pestañas / Pasos -->
+            <div class="checkout-steps">
+                <div class="checkout-step active" id="step-ind-1">
+                    <span class="step-number">1</span>
+                    <span>Datos Personales y Envío</span>
+                </div>
+                <div class="checkout-step" id="step-ind-2">
+                    <span class="step-number">2</span>
+                    <span>Pasarela de Pago</span>
+                </div>
+            </div>
+
+            <!-- PASO 1: DATOS PERSONALES Y DE ENVÍO -->
+            <div id="paso-datos-personales" class="legal-box" style="max-width: 800px; margin: 0 auto;">
+                <div id="checkout-descuento-aviso" class="christmas-active-banner" style="display: none;">
+                    🎄 <strong>¡Descuento navideño del 10 % activado!</strong> Se aplicará automáticamente en el importe total de tu pedido.
+                </div>
+
+                <form id="datos-personales-form" onsubmit="irAPasarelaPago(event)">
+                    <h3 style="margin-top: 0;">1. Datos Personales y Dirección de Envío</h3>
+                    <p style="font-size: 0.92rem; color: #666; margin-bottom: 20px;">Completa tus datos personales y de entrega para continuar a la pasarela de pago segura.</p>
+                    
+                    <div class="checkout-form-grid">
+                        <div>
+                            <label class="checkout-label" for="checkout-nombre">Nombre y Apellidos *</label>
+                            <input type="text" id="checkout-nombre" class="checkout-input" required placeholder="Ej. María García Granda">
+                        </div>
+                        <div>
+                            <label class="checkout-label" for="checkout-email">Correo Electrónico *</label>
+                            <input type="email" id="checkout-email" class="checkout-input" required placeholder="Ej. maria@correo.com">
+                        </div>
+                    </div>
+
+                    <div class="checkout-form-grid">
+                        <div>
+                            <label class="checkout-label" for="checkout-telefono">Teléfono de Contacto *</label>
+                            <input type="tel" id="checkout-telefono" class="checkout-input" required placeholder="Ej. 912 345 678">
+                        </div>
+                        <div>
+                            <label class="checkout-label" for="checkout-cp">Código Postal *</label>
+                            <input type="text" id="checkout-cp" class="checkout-input" required placeholder="Ej. 28001">
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <label class="checkout-label" for="checkout-direccion">Dirección Completa (Calle, número, piso, puerta) *</label>
+                        <input type="text" id="checkout-direccion" class="checkout-input" required placeholder="Ej. Gran Vía 73, 6º Izq">
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <label class="checkout-label" for="checkout-ciudad">Ciudad / Provincia *</label>
+                        <input type="text" id="checkout-ciudad" class="checkout-input" required placeholder="Ej. Madrid">
+                    </div>
+
+                    <div class="checkout-actions-row">
+                        <button type="button" class="btn-secondary-checkout" onclick="showSection('carrito')">← Volver a la Cesta</button>
+                        <button type="submit" class="btn" style="flex: 2; padding: 15px; font-size: 1.05rem;">Continuar a la Pasarela de Pago →</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- PASO 2: PASARELA DE PAGO -->
+            <div id="paso-pasarela-pago" class="legal-box payment-gateway-box" style="max-width: 800px; margin: 0 auto; display: none;">
+                <div class="payment-gateway-header">
+                    <div>
+                        <span class="gateway-badge">TPV VIRTUAL SEGURO • CIFRADO SSL</span>
+                        <h3 style="margin: 8px 0 0 0; border: none; padding: 0;">2. Pasarela de Pago</h3>
+                    </div>
+                    <div class="gateway-total-box">
+                        <span style="font-size: 0.8rem; color: #666; display: block;">Importe a Pagar (IVA Inc.)</span>
+                        <span id="pasarela-original-importe" style="display: none; font-size: 0.95rem; color: #888; text-decoration: line-through; margin-right: 6px;">0,00 €</span>
+                        <strong id="pasarela-total-importe" style="font-size: 1.5rem; color: var(--primary-color);">0,00 €</strong>
+                        <span id="pasarela-descuento-badge" style="display: none; font-size: 0.78rem; font-weight: bold; color: #1E6B3B; margin-top: 2px;">🎄 Descuento Navidad (-10 %) aplicado</span>
+                    </div>
+                </div>
+
+                <!-- Resumen de los datos personales introducidos en el paso 1 -->
+                <div class="gateway-summary-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <strong>Resumen de envío y facturación</strong>
+                        <a onclick="volverADatosPersonales()" style="color: var(--primary-color); font-size: 0.88rem; text-decoration: underline; cursor: pointer; font-weight: 600;">Editar datos personales</a>
+                    </div>
+                    <p style="margin: 4px 0; font-size: 0.92rem;"><strong>Destinatario:</strong> <span id="resumen-cliente"></span> (<span id="resumen-email"></span>)</p>
+                    <p style="margin: 4px 0; font-size: 0.92rem;"><strong>Dirección de entrega:</strong> <span id="resumen-direccion"></span></p>
+                </div>
+
+                <form id="payment-form" onsubmit="procesarPago(event)">
+                    <div class="gateway-cards-row">
+                        <span style="font-weight: 600; font-size: 0.95rem;">Pago con Tarjeta de Crédito / Débito</span>
+                        <div class="card-brands">
+                            <span class="card-brand-pill">VISA</span>
+                            <span class="card-brand-pill">Mastercard</span>
+                            <span class="card-brand-pill">Maestro</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 25px; padding: 20px; background: var(--bg-color); border-radius: 10px; border: 1px solid #eaeaea;">
+                        <div style="margin-bottom: 15px;">
+                            <label class="checkout-label" for="pago-titular">Titular de la Tarjeta *</label>
+                            <input type="text" id="pago-titular" class="checkout-input" placeholder="Nombre tal como aparece en la tarjeta" required>
+                        </div>
+
+                        <div style="margin-bottom: 15px;">
+                            <label class="checkout-label" for="pago-tarjeta">Número de Tarjeta *</label>
+                            <input type="text" id="pago-tarjeta" class="checkout-input" maxlength="16" placeholder="0000 0000 0000 0000" required>
+                        </div>
+
+                        <div class="checkout-form-grid" style="margin-bottom: 0;">
+                            <div>
+                                <label class="checkout-label" for="pago-caducidad">Fecha de Caducidad *</label>
+                                <input type="text" id="pago-caducidad" class="checkout-input" placeholder="MM/AA" maxlength="5" required>
+                            </div>
+                            <div>
+                                <label class="checkout-label" for="pago-cvv">Código CVV *</label>
+                                <input type="password" id="pago-cvv" class="checkout-input" placeholder="123" maxlength="3" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-actions-row">
+                        <button type="button" class="btn-secondary-checkout" onclick="volverADatosPersonales()">← Modificar Datos</button>
+                        <button type="submit" class="btn" style="flex: 2; padding: 15px; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.5px;">Confirmar y Pagar Pedido (Obligación de Pago)</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- SECCIÓN FAVORITOS -->
+        <section id="favoritos" class="section-content">
+            <div class="section-header">
+                <h2 class="section-title">Tus Favoritos</h2>
+            </div>
+            <div id="fav-items-container" class="products-grid"></div>
+        </section>
+
+        <!-- SECCIÓN: QUIÉNES SOMOS -->
+        <section id="quienes-somos" class="section-content">
+            <div class="section-header"><h2 class="section-title">Quiénes Somos</h2></div>
+            <div class="legal-box">
+                <p>El Rincón del Plato nace de la pasión por el diseño de interiores, la alta cocina y el arte de recibir en casa. Fundada como un proyecto familiar enfocado en la selección del menaje del hogar más distinguido, nuestra marca ha evolucionado hasta convertirse en un referente nacional del comercio electrónico especializado.</p>
+                <p>Creemos firmemente que la mesa es el auténtico corazón de cualquier hogar. Por esta razón, cada una de nuestras piezas es cuidadosamente seleccionada evaluando su estética, su funcionalidad ergonómica y la sostenibilidad de los materiales empleados en su fabricación.</p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: PREGUNTAS FRECUENTES (5 PREGUNTAS) -->
+        <section id="faq" class="section-content">
+            <div class="section-header"><h2 class="section-title">Preguntas Frecuentes (FAQ)</h2></div>
+            <div class="legal-box">
+                <h3>1. ¿Cómo puedo realizar un pedido en la web?</h3>
+                <p>Navega por nuestro catálogo, añade los productos deseados a la cesta, ajusta las unidades si lo necesitas, acepta las condiciones generales de contratación y sigue los pasos de la pasarela de pago para confirmar tu transacción de forma totalmente segura.</p>
+
+                <h3>2. ¿Cuáles son los plazos y costes de envío?</h3>
+                <p>El plazo estimado de entrega es de 48-72 horas laborables en España peninsular (plazo máximo legal de 30 días naturales). Los gastos de envío estándar son de 3,99 €, siendo totalmente gratuitos para compras iguales o superiores a 50,00 € (IVA incluido).</p>
+
+                <h3>3. ¿Qué métodos de pago están disponibles?</h3>
+                <p>Aceptamos tarjetas de crédito y débito (Visa, Mastercard, Maestro) a través de nuestra pasarela de pago 100% segura con cifrado SSL de alta seguridad.</p>
+
+                <h3>4. ¿Cuál es la política de devoluciones y cambios?</h3>
+                <p>Dispones de un plazo de 14 días naturales desde la recepción de tu pedido para solicitar una devolución sin necesidad de justificación ni penalización (asumiendo el coste directo de devolución). El producto debe encontrarse sin usar y en su embalaje original. Contacta con nuestro soporte técnico para tramitarla.</p>
+
+                <h3>5. ¿Cómo puedo realizar el seguimiento de mi envío?</h3>
+                <p>En cuanto tu pedido salga de nuestros almacenes, recibirás un correo electrónico de confirmación con el número de localizador y el enlace directo a la empresa de mensajería para consultar su estado en tiempo real.</p>
+            </div>
+        </section>
+
+        <!-- INFORMACIÓN LEGAL Y ATENCIÓN AL CLIENTE -->
+
+        <!-- 1. AVISO LEGAL -->
+        <section id="aviso-legal" class="section-content">
+            <div class="section-header"><h2 class="section-title">Aviso Legal y Condiciones de Navegación</h2></div>
+            <div class="legal-box">
+                <div class="legal-callout">
+                    <strong>Aviso para el navegante:</strong> El acceso, navegación y utilización del sitio web <strong>El Rincón del Plato</strong> atribuye la condición de usuario e implica la aceptación plena y sin reservas de todas las disposiciones incluidas en el presente Aviso Legal en la versión publicada en el momento del acceso. Si no está de acuerdo con cualquiera de estas condiciones, deberá abstenerse de utilizar el Sitio Web.
+                </div>
+
+                <h3>1. Identidad del titular del sitio web</h3>
+                <p>En estricto cumplimiento del deber de información establecido en el artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se facilitan de forma permanente, fácil, directa y gratuita los datos identificativos del prestador de servicios:</p>
+                <ul>
+                    <li><strong>Denominación social:</strong> El Rincón del Plato S.L. (en adelante, <strong>El Rincón del Plato</strong>).</li>
+                    <li><strong>Número de Identificación Fiscal (NIF):</strong> B-12345678.</li>
+                    <li><strong>Domicilio social y establecimiento:</strong> Calle Desengaño 21, 1º B, 28001 Madrid, España.</li>
+                    <li><strong>Datos de inscripción registral:</strong> Inscrita en el Registro Mercantil de Madrid, Tomo 1234, Folio 56, Sección 8, Hoja Registral M-78910, Inscripción 1ª.</li>
+                    <li><strong>Teléfono de atención al cliente:</strong> +34 912 345 678 (Horario: lunes a viernes de 9:00h a 14:00h).</li>
+                    <li><strong>Correo electrónico general y de atención al cliente:</strong> info@elrincondelplato.com.</li>
+                    <li><strong>Correo electrónico para ejercicio de derechos de protección de datos (ARCO-POL):</strong> privacidad@elrincondelplato.com.</li>
+                    <li><strong>Dominio web:</strong> www.elrincondelplato.com.</li>
+                </ul>
+
+                <h3>2. Objeto y reglas de uso del sitio web</h3>
+                <p>El Sitio Web tiene por objeto poner a disposición de los usuarios el catálogo comercial de menaje del hogar (cocina, comedor, café y té, y artículos infantiles) ofertado por <strong>El Rincón del Plato S.L.</strong>, así como permitir su adquisición en línea mediante comercio electrónico.</p>
+                <p>El usuario se compromete a utilizar el Sitio Web, sus contenidos y servicios de conformidad con la Ley, el presente Aviso Legal, la buena fe y el orden público. Queda expresamente prohibido:</p>
+                <ul>
+                    <li>Utilizar el Sitio Web con fines ilícitos, fraudulentos o lesivos de los derechos e intereses de <strong>El Rincón del Plato S.L.</strong> o de terceros.</li>
+                    <li>Introducir o difundir virus informáticos, realizar ataques de denegación de servicio (DoS/DDoS), inyecciones de código o cualquier actuación susceptible de dañar, inutilizar o sobrecargar los sistemas y redes del Sitio Web.</li>
+                    <li>Realizar extracción automatizada masiva de datos, precios o catálogos (<em>web scraping</em>) sin autorización previa y por escrito.</li>
+                </ul>
+
+                <h3>3. Propiedad Intelectual e Industrial</h3>
+                <p><strong>El Rincón del Plato S.L.</strong> es titular o legítimo licenciatario de los derechos de propiedad intelectual e industrial sobre el diseño gráfico, código fuente, estructura de navegación, textos, marcas, nombres comerciales, logotipos y bases de datos propias integradas en el Sitio Web, protegidos por el Real Decreto Legislativo 1/1996 (Ley de Propiedad Intelectual), la Ley 17/2001 (Ley de Marcas) y los tratados internacionales aplicables.</p>
+                <p>El acceso o navegación por el Sitio Web no confiere al usuario derecho alguno de explotación, licencia o cesión sobre dichos contenidos, quedando prohibida su reproducción, distribución, comunicación pública o transformación con fines comerciales sin autorización expresa y por escrito. Respecto a las fotografías de producto enlazadas a servidores externos en esta demostración académica, sus derechos corresponden a sus respectivos titulares y su uso en un entorno comercial real requeriría las licencias oportunas.</p>
+
+                <h3>4. Política de enlaces y limitación de responsabilidad</h3>
+                <p>El establecimiento de hiperenlaces hacia la página principal del Sitio Web (<em>surface linking</em>) está permitido siempre que no se realice de forma engañosa, desleal o que perjudique la imagen de <strong>El Rincón del Plato</strong>. Queda prohibido el enmarcado (<em>framing</em>) que oculte la URL original sin autorización previa.</p>
+                <p><strong>El Rincón del Plato S.L.</strong> adopta las medidas técnicas y organizativas diligentes conforme al estado de la tecnología para garantizar el correcto funcionamiento, actualización y seguridad del Sitio Web. Dentro de los límites permitidos por la legislación vigente, no será responsable de las interrupciones del servicio o fallos de conectividad derivados de causas de fuerza mayor, averías en redes de telecomunicaciones de terceros o actuaciones maliciosas inevitables ajenas a su control diligente, sin que ello limite en ningún caso los derechos imperativos reconocidos a los consumidores.</p>
+            </div>
+        </section>
+
+        <!-- 2. TÉRMINOS Y CONDICIONES (INCLUYE DERECHOS DEL CONSUMIDOR) -->
+        <section id="terminos-condiciones" class="section-content">
+            <div class="section-header"><h2 class="section-title">Condiciones Generales de Contratación (CGC)</h2></div>
+            <div class="legal-box">
+                <div class="legal-callout">
+                    <strong>Aviso previo al usuario:</strong> Lea detenidamente estas Condiciones Generales de Contratación antes de formalizar su pedido. Su aceptación expresa constituye requisito indispensable para contratar a través del Sitio Web. De conformidad con el artículo 27.1.b) de la LSSI, en una tienda operativa <strong>El Rincón del Plato S.L.</strong> archivará el documento electrónico en el que se formalice cada contrato, poniendo a disposición del cliente una copia en soporte duradero.
+                </div>
+
+                <h3>1. Objeto y ámbito de aplicación</h3>
+                <p>Las presentes Condiciones Generales de Contratación regulan la compraventa electrónica a distancia de productos de menaje del hogar ofertados por <strong>El Rincón del Plato S.L.</strong> bajo un modelo <strong>B2C (<em>Business to Consumer</em>)</strong>, en cumplimiento de la Ley 34/2002 (LSSI-CE), el Real Decreto Legislativo 1/2007 por el que se aprueba el Texto Refundido de la Ley General para la Defensa de los Consumidores y Usuarios (TRLCU) y la Ley 7/1998 sobre Condiciones Generales de la Contratación (LCGC).</p>
+                <p>Estas condiciones permanecerán vigentes y accesibles en el Sitio Web, pudiendo ser almacenadas e impresas por el usuario en cualquier momento mediante las opciones de su navegador. <strong>El Rincón del Plato S.L.</strong> podrá actualizarlas unilateralmente, aplicándose a cada operación la versión vigente publicada en el instante de realizar el pedido.</p>
+
+                <h3>2. Definiciones de los agentes intervinientes</h3>
+                <ul>
+                    <li><strong>Sitio Web:</strong> Portal de comercio electrónico accesible en <em>www.elrincondelplato.com</em> donde se ofertan los artículos y se formalizan las compraventas en línea.</li>
+                    <li><strong>Vendedor:</strong> <strong>El Rincón del Plato S.L.</strong>, responsable de la oferta, venta y entrega de los productos adquiridos a través del Sitio Web.</li>
+                    <li><strong>Cliente o Usuario:</strong> Toda persona física o jurídica/entidad sin personalidad jurídica que, actuando sin ánimo de lucro y en un ámbito ajeno a una actividad comercial o empresarial (art. 3.1 TRLCU), adquiere productos en el Sitio Web. Para contratar es necesario ser mayor de 18 años y disponer de plena capacidad legal de obrar.</li>
+                </ul>
+
+                <h3>3. Procedimiento de contratación paso a paso</h3>
+                <p>El contrato se formaliza en lengua <strong>castellana</strong> siguiendo el siguiente procedimiento electrónico:</p>
+                <ol>
+                    <li><strong>Selección de productos:</strong> El usuario navega por las categorías del catálogo (Cocina, Comedor, Café y Té, Niños) y añade los artículos deseados a la cesta.</li>
+                    <li><strong>Revisión de la cesta, ajuste de unidades y aceptación de condiciones:</strong> Al acceder a la sección <em>«Cesta»</em>, el usuario visualiza el desglose de artículos añadidos, puede modificar las cantidades o eliminar productos, comprueba la base imponible, el IVA aplicable (21 %) y el importe total, y marca de forma activa la casilla obligatoria de lectura y aceptación de las presentes Condiciones Generales de Contratación antes de pulsar <em>«Tramitar Pedido Seguro»</em>.</li>
+                    <li><strong>Introducción de datos personales y de envío:</strong> En la primera pestaña del proceso de compra, el usuario cumplimenta sus datos personales y dirección postal de entrega, pudiendo revisar y corregir cualquier dato antes de avanzar a la pasarela de pago.</li>
+                    <li><strong>Pasarela de pago y confirmación del pedido:</strong> Tras validar sus datos personales, el usuario accede a la pasarela de pago segura donde revisa el resumen del pedido, introduce los datos de pago y pulsa el botón inequívoco <strong>«Confirmar y Pagar Pedido (Obligación de Pago)»</strong>, momento en el que queda perfeccionado el contrato conforme al artículo 1262.3 del Código Civil.</li>
+                    <li><strong>Acuse de recibo (Art. 28 LSSI):</strong> En una tienda operativa, tras la recepción del pedido <strong>El Rincón del Plato S.L.</strong> remitiría un correo electrónico de confirmación y acuse de recibo en un plazo máximo de <strong>24 horas</strong> con el resumen de la compra y el número de seguimiento. En esta demostración académica se muestra una confirmación simulada en pantalla sin envío de correos ni cargos reales.</li>
+                </ol>
+                <p>El cliente podrá solicitar la cancelación sin coste de su pedido antes de que haya salido de nuestros almacenes escribiendo a <strong>info@elrincondelplato.com</strong> o llamando al <strong>+34 912 345 678</strong>. Una vez expedido, podrá ejercitar su derecho de desistimiento conforme a la <a onclick="showSection('politica-compra')" style="cursor:pointer; text-decoration:underline; color:var(--primary-color);">Política de Compra</a>.</p>
+
+                <h3>4. Disponibilidad, precios y facturación</h3>
+                <p>Todos los precios mostrados en el catálogo se expresan en <strong>EUROS (€)</strong> e incluyen el <strong>IVA vigente del 21 %</strong>. Las ofertas son válidas mientras permanezcan visibles en el Sitio Web y exista disponibilidad de stock. Si excepcionalmente se produjera una indisponibilidad sobrevenida tras realizar el pedido, se informaría de inmediato al cliente para que opte entre esperar la reposición o resolver el contrato con reembolso íntegro inmediato.</p>
+                <p>De conformidad con el artículo 63.3 del TRLCU, el consumidor tiene derecho a recibir la factura en papel sin coste adicional o, previo consentimiento expreso, en formato electrónico.</p>
+
+                <h3>5. Derechos irrenunciables del consumidor</h3>
+                <p>De acuerdo con el Texto Refundido de la Ley General para la Defensa de los Consumidores y Usuarios, el comprador goza con carácter irrenunciable de:</p>
+                <ul>
+                    <li><strong>Derecho a una información previa veraz y transparente:</strong> recibir información clara sobre las características esenciales de cada artículo, su precio total con impuestos incluidos, gastos de envío y condiciones de contratación antes de quedar vinculado.</li>
+                    <li><strong>Derecho de desistimiento:</strong> dejar sin efecto el contrato celebrado a distancia en el plazo de <strong>14 días naturales</strong> desde la recepción del bien, sin necesidad de justificación ni penalización alguna, salvo las excepciones legales (ver <a onclick="showSection('politica-compra')" style="cursor:pointer; text-decoration:underline; color:var(--primary-color);">Política de Compra</a>).</li>
+                    <li><strong>Derecho a la garantía legal de conformidad:</strong> disfrutar de <strong>3 años de garantía legal</strong> desde la entrega para bienes nuevos, con derecho a la reparación o sustitución gratuita o, en su caso, a la rebaja del precio o resolución del contrato.</li>
+                    <li><strong>Protección frente a cláusulas abusivas y acceso a reclamaciones:</strong> cualquier estipulación que limite los derechos imperativos del consumidor se tendrá por no puesta.</li>
+                </ul>
+
+                <h3>6. Nulidad parcial, legislación aplicable y jurisdicción</h3>
+                <p>Si cualquier cláusula de estas Condiciones Generales fuese declarada nula o inaplicable por resolución judicial o administrativa, dicha nulidad no afectará a la validez del resto del contrato, que subsistirá en lo demás (art. 10 LCGC).</p>
+                <p>Las presentes condiciones se rigen por la legislación española. De conformidad con el artículo 29.1 de la LSSI y el artículo 90.2 del TRLCU, cuando el comprador tenga la condición de consumidor, el contrato se presumirá celebrado en el lugar de su residencia habitual, siendo competentes los Juzgados y Tribunales del <strong>domicilio del consumidor</strong> o del lugar de cumplimiento de la obligación.</p>
+            </div>
+        </section>
+
+        <!-- 3. POLÍTICA DE PRIVACIDAD Y COOKIES -->
+        <section id="politica-privacidad" class="section-content">
+            <div class="section-header"><h2 class="section-title">Política de Privacidad y Política de Cookies</h2></div>
+            <div class="legal-box">
+
+                <h3>I. POLÍTICA DE PRIVACIDAD</h3>
+                <p>La presente Política de Privacidad regula el tratamiento de los datos personales recabados a través de <strong>El Rincón del Plato</strong> de conformidad con el <strong>Reglamento (UE) 2016/679 (RGPD)</strong> y la <strong>Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD)</strong>.</p>
+
+                <h4>1. Responsable del tratamiento</h4>
+                <ul>
+                    <li><strong>Identidad:</strong> El Rincón del Plato S.L. (NIF: B-12345678).</li>
+                    <li><strong>Dirección postal:</strong> Calle Desengaño 21, 1º B, 28001 Madrid, España.</li>
+                    <li><strong>Correo electrónico de contacto y ejercicio de derechos:</strong> privacidad@elrincondelplato.com.</li>
+                    <li><strong>Teléfono:</strong> +34 912 345 678.</li>
+                </ul>
+
+                <h4>2. Qué datos personales tratamos y cómo los obtenemos</h4>
+                <p>En <strong>El Rincón del Plato S.L.</strong> únicamente recabamos y tratamos los datos personales estrictamente necesarios que nos facilitas directamente al realizar una compra, gestionar tu cesta o contactar con nuestro servicio de atención al cliente. En concreto, tratamos las siguientes categorías de datos:</p>
+                <ul>
+                    <li><strong>Datos identificativos y de contacto:</strong> nombre y apellidos, dirección de correo electrónico y número de teléfono facilitados en el formulario de compra o al realizar consultas, reclamaciones o ejercitar el derecho de desistimiento.</li>
+                    <li><strong>Datos postales y de entrega:</strong> dirección completa de envío (calle, número, piso, puerta), código postal y ciudad o provincia, facilitados en el formulario de datos personales y envío.</li>
+                    <li><strong>Datos económicos, financieros y de transacción:</strong> detalle de los artículos seleccionados, referencias, importes, impuestos aplicables, fecha del pedido y medio de pago utilizado. En una tienda operativa, los datos de tarjeta bancaria se procesan directamente a través de la pasarela financiera segura sin almacenarse en nuestros servidores; en esta demostración académica son meramente simulados.</li>
+                    <li><strong>Datos técnicos y de navegación:</strong> información técnica derivada de la conexión al sitio web (como la dirección IP al cargar los recursos del portal o las imágenes externas del catálogo) y la selección realizada sobre las preferencias de cookies.</li>
+                </ul>
+                <p><strong>Exclusión de categorías especiales de datos:</strong> En ningún caso solicitamos ni tratamos datos especialmente protegidos (como datos de salud, ideología, afiliación sindical o datos biométricos) regulados en el artículo 9 del RGPD.</p>
+
+                <h4>3. Principios aplicables al tratamiento</h4>
+                <p>El tratamiento de los datos personales se rige por los principios de licitud, lealtad y transparencia; limitación de la finalidad; minimización de datos (solicitando únicamente los estrictamente necesarios para gestionar la compraventa); exactitud; limitación del plazo de conservación; integridad y confidencialidad; y responsabilidad proactiva.</p>
+
+                <h4>4. Para qué tratamos tus datos (finalidades), base jurídica y plazos de conservación</h4>
+                <p>Los datos personales recogidos se tratan exclusivamente para las siguientes finalidades, amparadas en su correspondiente base legitimadora conforme al artículo 6 del RGPD y conservadas durante los plazos legales aplicables:</p>
+                <ul>
+                    <li><strong>Gestión y ejecución de pedidos y servicio postventa:</strong> tratamos tus datos identificativos, de contacto, dirección de envío y datos de transacción para tramitar tu pedido, gestionar el cobro, coordinar el transporte y la entrega a domicilio, así como atender devoluciones, ejercicio del derecho de desistimiento, garantías legales o incidencias. La base jurídica es la <strong>ejecución de un contrato</strong> en el que el interesado es parte o la aplicación de medidas precontractuales (art. 6.1.b RGPD). Estos datos se conservarán durante toda la vigencia de la relación contractual y, posteriormente, permanecerán debidamente bloqueados durante el plazo legal de prescripción de acciones civiles y de consumo (<strong>5 años</strong> conforme al artículo 1964 del Código Civil).</li>
+                    <li><strong>Facturación y cumplimiento de obligaciones contables y fiscales:</strong> tratamos tus datos identificativos, dirección postal y el desglose económico de la compra para emitir las facturas correspondientes y cumplir con las declaraciones tributarias y obligaciones mercantiles aplicables. La base jurídica es el <strong>cumplimiento de una obligación legal</strong> aplicable al responsable del tratamiento (art. 6.1.c RGPD, Ley General Tributaria y Código de Comercio). La documentación mercantil y contable se conservará durante <strong>6 años</strong> (art. 30 del Código de Comercio) y la documentación fiscal durante <strong>4 años</strong> conforme a la normativa tributaria.</li>
+                    <li><strong>Envío de comunicaciones comerciales y promociones propias:</strong> en caso de que lo autorices expresamente, podremos utilizar tu nombre y correo electrónico para remitirte información sobre novedades o promociones de menaje del hogar de <strong>El Rincón del Plato</strong>. La base jurídica es el <strong>consentimiento expreso</strong> otorgado mediante casilla no premarcada (art. 6.1.a RGPD y art. 21.1 LSSI) o, respecto a clientes con una relación contractual previa, el <strong>interés legítimo</strong> para ofrecer productos similares (art. 21.2 LSSI), pudiendo oponerte en cualquier momento. Los datos se conservarán para este fin hasta que revoques tu consentimiento o solicites tu baja gratuita.</li>
+                    <li><strong>Analítica web y mejora de la experiencia de navegación:</strong> en caso de habilitarse tecnologías opcionales de medición, los datos técnicos de navegación se emplearían para elaborar estadísticas agregadas sobre el uso de la tienda y mejorar su funcionamiento. La base jurídica es el <strong>consentimiento expreso</strong> prestado a través del panel de configuración de cookies (art. 6.1.a RGPD y art. 22.2 LSSI), conservándose durante el plazo específico establecido para cada cookie.</li>
+                </ul>
+                <p><strong>Protección de menores (Art. 7 LOPDGDD):</strong> En España, el consentimiento para el tratamiento de datos personales solo es válido a partir de los <strong>14 años</strong>. La contratación de productos en la tienda queda reservada exclusivamente a personas mayores de 18 años.</p>
+
+                <h4>5. Destinatarios, encargados del tratamiento y transferencias internacionales</h4>
+                <p><strong>El Rincón del Plato S.L.</strong> no vende ni cede datos personales a terceros con fines comerciales. En un entorno operativo, únicamente se comunicarían los datos estrictamente necesarios a las Administraciones Públicas por obligación legal y a <strong>encargados del tratamiento</strong> bajo contrato conforme al artículo 28 RGPD (empresas de transporte y mensajería, pasarelas bancarias certificadas, proveedor de alojamiento web y asesoría contable).</p>
+                <p>Con carácter general, los datos se alojan dentro del Espacio Económico Europeo (EEE). En caso de utilizar proveedores tecnológicos situados fuera del EEE, se garantizaría que estén adheridos al <em>Marco de Privacidad de Datos UE-EE. UU. (EU-U.S. Data Privacy Framework)</em> o amparados en Cláusulas Contractuales Tipo aprobadas por la Comisión Europea (art. 46 RGPD). En esta demostración, las imágenes externas enlazadas pueden generar peticiones técnicas habituales a los servidores de origen.</p>
+
+                <h4>6. Medidas de seguridad y derechos de los usuarios (ARCO-POL)</h4>
+                <p>De acuerdo con el artículo 32 del RGPD, se aplican medidas técnicas y organizativas apropiadas (cifrado SSL/TLS, control de accesos y deber de confidencialidad) para proteger la información frente a accesos no autorizados o pérdidas.</p>
+                <p>Cualquier persona interesada puede ejercer gratuitamente sus derechos de <strong>acceso, rectificación, supresión, oposición, limitación del tratamiento, portabilidad de los datos y retirada del consentimiento</strong> dirigiendo una solicitud a <strong>privacidad@elrincondelplato.com</strong> (aportando copia de documento identificativo únicamente cuando existan dudas razonables sobre su identidad). Asimismo, tiene derecho a presentar una reclamación ante la autoridad de control competente en España: la <a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer" style="color:var(--primary-color); text-decoration:underline;">Agencia Española de Protección de Datos (www.aepd.es)</a>.</p>
+
+                <hr style="border: 0; border-top: 1px solid var(--secondary-color); margin: 35px 0;">
+
+                <h3>II. POLÍTICA DE COOKIES</h3>
+                <p>De conformidad con el artículo 22.2 de la LSSI y la Guía sobre el uso de las cookies de la AEPD, le informamos de que las cookies y tecnologías de almacenamiento local son pequeños archivos que se descargan en el dispositivo del usuario al navegar por el Sitio Web para almacenar y recuperar información sobre su sesión o preferencias.</p>
+
+                <h4>1. Categorías de cookies</h4>
+                <ul>
+                    <li><strong>Cookies técnicas o estrictamente necesarias (exentas de consentimiento):</strong> Permiten la navegación básica, la gestión de la cesta de la compra, el guardado de favoritos en sesión y el registro de las preferencias de privacidad del usuario.</li>
+                    <li><strong>Cookies de preferencias o personalización (requieren consentimiento):</strong> Permiten recordar parámetros elegidos por el usuario como el idioma o la región.</li>
+                    <li><strong>Cookies de análisis o medición (requieren consentimiento):</strong> Permiten cuantificar el número de usuarios y realizar mediciones estadísticas de uso del Sitio Web para mejorar su funcionamiento.</li>
+                    <li><strong>Cookies de publicidad comportamental (requieren consentimiento):</strong> Almacenan información sobre hábitos de navegación para mostrar publicidad personalizada.</li>
+                </ul>
+
+                <h4>2. Detalle técnico de tecnologías utilizadas en este sitio web</h4>
+                <p>Actualmente, este Sitio Web emplea únicamente tecnologías propias de carácter estrictamente técnico y necesario para permitir la navegación y la gestión temporal de la compra durante la sesión activa:</p>
+                <ul>
+                    <li><strong>Gestión del panel de consentimiento de cookies (<code>cookie-banner</code>):</strong> Tecnología propia de <strong>El Rincón del Plato</strong>, clasificada como <strong>técnica / estrictamente necesaria</strong>. Permite gestionar la elección del usuario (aceptar todas, rechazar todas o configurar por categorías) antes de iniciar la navegación. Su duración se limita a la sesión activa en pantalla y se restablece al recargar la página para facilitar su revisión.</li>
+                    <li><strong>Memoria temporal de cesta y favoritos (variables <code>carrito</code> y <code>favoritos</code> en sesión):</strong> Tecnología propia de <strong>El Rincón del Plato</strong>, clasificada como <strong>técnica / estrictamente necesaria</strong>. Mantiene temporalmente los productos añadidos a la cesta de la compra y a la lista de favoritos mientras el usuario navega por las distintas secciones sin recargar la página. Su duración es estrictamente de sesión y se borra automáticamente al recargar o cerrar el navegador.</li>
+                </ul>
+
+                <h4>3. Configuración, revocación y eliminación de cookies</h4>
+                <p>Puede gestionar sus preferencias desde el panel de configuración inicial de cookies al acceder al Sitio Web, así como bloquear o eliminar las cookies desde las opciones de configuración de su navegador:</p>
+                <ul>
+                    <li><strong>Google Chrome:</strong> <em>Configuración &rarr; Privacidad y seguridad &rarr; Cookies de terceros / Datos de sitios</em>.</li>
+                    <li><strong>Mozilla Firefox:</strong> <em>Ajustes &rarr; Privacidad y seguridad &rarr; Cookies y datos del sitio</em>.</li>
+                    <li><strong>Safari (macOS / iOS):</strong> <em>Preferencias / Ajustes &rarr; Privacidad &rarr; Gestionar datos de sitios web</em>.</li>
+                    <li><strong>Microsoft Edge:</strong> <em>Configuración &rarr; Cookies y permisos del sitio &rarr; Administrar y eliminar cookies</em>.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 4. ENVÍOS Y PAGOS -->
+        <section id="envios-pagos" class="section-content">
+            <div class="section-header"><h2 class="section-title">Envíos y Pagos</h2></div>
+            <div class="legal-box">
+                <h3>1. Ámbito geográfico y gastos de envío</h3>
+                <p>Los envíos del catálogo comercial se realizan a todo el territorio de <strong>España peninsular</strong> mediante empresas de mensajería especializadas:</p>
+                <ul>
+                    <li><strong>Pedidos inferiores a 50,00 € (IVA incluido):</strong> 3,99 € en concepto de gastos de envío estándar.</li>
+                    <li><strong>Pedidos iguales o superiores a 50,00 € (IVA incluido):</strong> <strong>0,00 € (Envío gratuito)</strong>.</li>
+                </ul>
+                <p>En una tienda operativa, los gastos de envío correspondientes se sumarían y mostrarían desglosados antes de pulsar el botón de confirmación con obligación de pago. En la cesta actual de esta demostración académica se calcula únicamente el importe de los productos con IVA incluido.</p>
+
+                <h3>2. Plazos de entrega y transmisión del riesgo</h3>
+                <ul>
+                    <li><strong>Plazo estimado de entrega:</strong> Entre <strong>48 y 72 horas laborables</strong> desde la confirmación del pedido. En todo caso, conforme al artículo 109 del TRLCU, la entrega se realizará sin demora indebida y en un plazo máximo de <strong>30 días naturales</strong> desde la celebración del contrato.</li>
+                    <li><strong>Exactitud de los datos de destino:</strong> Durante el proceso de compra, el cliente puede revisar y corregir los datos de entrega. <strong>El Rincón del Plato S.L.</strong> no asumirá responsabilidad por los retrasos o imposibilidad de entrega derivados de direcciones falsas, inexactas o incompletas facilitadas por el cliente, ni por la ausencia reiterada del destinatario.</li>
+                    <li><strong>Transmisión del riesgo (Art. 66 ter TRLCU):</strong> El riesgo de pérdida o deterioro de los productos se transmitirá al consumidor únicamente cuando este, o un tercero por él indicado distinto del transportista, haya adquirido su posesión material.</li>
+                </ul>
+
+                <h3>3. Métodos de pago y seguridad transaccional</h3>
+                <p>El Sitio Web admite el pago mediante <strong>tarjeta de crédito o débito (Visa, Mastercard, Maestro)</strong> a través de pasarela segura bajo protocolo de cifrado <strong>SSL/TLS (HTTPS)</strong> y sistema de <strong>Autenticación Reforzada de Cliente (SCA)</strong> exigido por la Directiva europea PSD2 (Real Decreto-ley 19/2018).</p>
+                <p><strong>Seguridad de los datos bancarios:</strong> <strong>El Rincón del Plato S.L.</strong> nunca accede ni almacena en sus servidores los datos completos de la tarjeta bancaria ni el código CVV del cliente; estos son tratados directamente por la entidad financiera certificada bajo normativa internacional <strong>PCI-DSS</strong>. En esta demostración académica el formulario de pago es simulado y no efectúa cobros reales.</p>
+            </div>
+        </section>
+
+        <!-- 5. POLÍTICA DE COMPRA (INCLUYE DESISTIMIENTO Y GARANTÍAS) -->
+        <section id="politica-compra" class="section-content">
+            <div class="section-header"><h2 class="section-title">Política de Compra, Desistimiento y Garantías</h2></div>
+            <div class="legal-box">
+                <h3>1. Derecho de desistimiento</h3>
+                <p>De conformidad con los artículos 102 a 108 del TRLCU, el cliente consumidor tiene derecho a desistir del contrato celebrado a distancia en un plazo de <strong>14 días naturales</strong> sin necesidad de indicar el motivo y sin incurrir en penalización alguna.</p>
+                <ul>
+                    <li><strong>Cómputo del plazo:</strong> El plazo expirará a los 14 días naturales contados desde el día en que el cliente (o un tercero por él indicado distinto del transportista) adquiera la posesión material de los bienes, o del último de los bienes en caso de entregas múltiples dentro de un mismo pedido.</li>
+                    <li><strong>Procedimiento de ejercicio:</strong> Para ejercitar el derecho de desistimiento, deberá notificarnos su decisión inequívoca dentro de plazo mediante correo electrónico a <strong>info@elrincondelplato.com</strong> o correo postal a <strong>Calle Desengaño 21, 1º B, 28001 Madrid</strong>, pudiendo emplear el Modelo de Formulario de Desistimiento incluido más abajo (aunque su uso no es obligatorio).</li>
+                    <li><strong>Excepciones legales (Art. 103 TRLCU):</strong> El derecho de desistimiento no será aplicable a bienes confeccionados conforme a las especificaciones del consumidor o claramente personalizados, ni a bienes precintados por razones de protección de la salud o higiene que hayan sido desprecintados tras la entrega.</li>
+                    <li><strong>Devolución de los bienes y costes:</strong> El cliente deberá devolver o entregar los artículos sin demora indebida y, en cualquier caso, en un plazo máximo de <strong>14 días naturales</strong> desde la fecha en que comunique su desistimiento. De acuerdo con el artículo 108.1 del TRLCU, <strong>el consumidor asumirá el coste directo de devolución de los bienes</strong>.</li>
+                    <li><strong>Reembolso (Art. 107 TRLCU):</strong> <strong>El Rincón del Plato S.L.</strong> reembolsará todos los pagos recibidos del consumidor, incluidos los gastos de entrega ordinarios iniciales, sin demoras indebidas y antes de <strong>14 días naturales</strong> desde la fecha en que sea informado de la decisión de desistimiento, utilizando el mismo medio de pago empleado en la compra inicial. Podrá retenerse el reembolso hasta haber recibido los bienes o hasta que el cliente presente una prueba de su devolución. El cliente solo será responsable de la disminución de valor resultante de una manipulación distinta a la necesaria para establecer la naturaleza, características o funcionamiento de los bienes.</li>
+                </ul>
+                
+                <h3>2. Modelo Oficial de Formulario de Desistimiento</h3>
+                <p><em>(Solo debe cumplimentar y enviar el presente formulario si desea desistir del contrato)</em></p>
+                <div class="form-desistimiento-box">
+                    <p style="margin-top:0;"><strong>A la atención de:</strong> El Rincón del Plato S.L., con domicilio en Calle Desengaño 21, 1º B, 28001 Madrid, España, y correo electrónico <strong>info@elrincondelplato.com</strong>:</p>
+                    <p>Por la presente le comunico que desisto de mi contrato de venta del siguiente bien/bienes:</p>
+                    <ul style="margin-bottom: 10px;">
+                        <li><strong>Descripción y referencia del producto(s):</strong> ________________________________________</li>
+                        <li><strong>Número de pedido / factura:</strong> ________________________________________</li>
+                        <li><strong>Pedido el / recibido el:</strong> ____ / ____ / 202__</li>
+                        <li><strong>Nombre y apellidos del consumidor:</strong> ________________________________________</li>
+                        <li><strong>Domicilio del consumidor:</strong> ________________________________________</li>
+                        <li><strong>Correo electrónico / Teléfono:</strong> ________________________________________</li>
+                        <li><strong>Fecha:</strong> ____ / ____ / 202__</li>
+                        <li><strong>Firma del consumidor</strong> <em>(solo si el presente formulario se presenta en papel)</em>: ________________________</li>
+                    </ul>
+                </div>
+
+                <h3>3. Garantía legal de conformidad y servicio postventa</h3>
+                <p>Todos los productos nuevos comercializados a consumidores cuentan con la <strong>garantía legal de conformidad de 3 años</strong> desde la fecha de entrega del bien.</p>
+                <ul>
+                    <li><strong>Presunción de falta de conformidad:</strong> Si el defecto o falta de conformidad se manifiesta durante los <strong>2 primeros años</strong> desde la entrega, se presume por ley que ya existía cuando se entregó el bien, sin que el consumidor deba probar su origen. Transcurridos los 2 primeros años y hasta el tercero, corresponderá al consumidor acreditar que la falta de conformidad existía en el momento de la entrega.</li>
+                    <li><strong>Medidas correctoras:</strong> Cuando el producto no sea conforme con el contrato, el consumidor tendrá derecho a elegir entre la <strong>reparación</strong> o la <strong>sustitución</strong> gratuita del bien (salvo que una de ellas resulte imposible o desproporcionada), y cuando estas no procedan o no se realicen en un plazo razonable, a la <strong>rebaja proporcional del precio</strong> o a la <strong>resolución del contrato</strong> con devolución del importe abonado.</li>
+                    <li><strong>Gratuidad:</strong> La puesta en conformidad será totalmente gratuita para el consumidor, asumiendo <strong>El Rincón del Plato S.L.</strong> los gastos de envío, recogida y mano de obra necesarios. Quedan excluidos de la garantía los daños ocasionados por uso indebido, golpes o incumplimiento de las instrucciones de cuidado indicadas en la ficha de cada producto (por ejemplo, introducir en lavavajillas piezas marcadas como no aptas).</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 6. CONTACTO Y RECLAMACIONES -->
+        <section id="reclamaciones" class="section-content">
+            <div class="section-header"><h2 class="section-title">Atención al Cliente y Resolución de Conflictos</h2></div>
+            <div class="legal-box">
+                <h3>1. Servicio de Atención al Cliente y Reclamaciones</h3>
+                <p>Para cualquier consulta, incidencia con el transporte, disconformidad o reclamación, el usuario puede contactar directamente con <strong>El Rincón del Plato S.L.</strong> a través de los siguientes canales:</p>
+                <ul>
+                    <li><strong>Correo electrónico:</strong> info@elrincondelplato.com.</li>
+                    <li><strong>Teléfono:</strong> +34 912 345 678.</li>
+                    <li><strong>Dirección postal:</strong> Calle Desengaño 21, 1º B, 28001 Madrid, España.</li>
+                    <li><strong>Horario de atención:</strong> De lunes a viernes de 9:00h a 14:00h.</li>
+                </ul>
+                <p>De conformidad con el artículo 21.3 del TRLCU, ante cualquier queja o reclamación se entregará al consumidor una clave identificativa y un justificante por escrito (en papel o correo electrónico), comprometiéndose la empresa a dar respuesta en el plazo más breve posible y, en todo caso, <strong>antes de 1 mes</strong> desde su presentación. En caso de apreciar daños visibles en el embalaje en el momento de la entrega, se recomienda hacerlo constar en el albarán del transportista y comunicarlo a nuestro equipo indicando el número de pedido.</p>
+
+                <h3>2. Mecanismos extrajudiciales de resolución de litigios (ADR / RAL)</h3>
+                <p>Si la reclamación directa ante nuestro Servicio de Atención al Cliente no resolviera satisfactoramente la controversia, el consumidor puede acudir a los mecanismos extrajudiciales de resolución alternativa de litigios previstos en la normativa española:</p>
+                <ul>
+                    <li><strong>Oficinas Municipales de Información al Consumidor (OMIC):</strong> Servicios públicos dependientes de los Ayuntamientos encargados de informar, orientar y mediar gratuitamente en conflictos de consumo dentro de su ámbito territorial.</li>
+                    <li><strong>Mediación y Sistema Arbitral de Consumo:</strong> El consumidor podrá solicitar la intervención de las Juntas Arbitrales de Consumo (regulado por el Real Decreto 713/2024) o de entidades acreditadas de resolución alternativa de litigios conforme a la Ley 7/2017. Se hace constar expresamente que <strong>El Rincón del Plato S.L.</strong></li>
+                    <li><strong>Nota normativa europea (Derogación de la plataforma ODR):</strong> Se informa a los consumidores de que la antigua plataforma europea de resolución de litigios en línea (ODR) dejó de operar y que el Reglamento (UE) 524/2013 fue derogado con efectos de 20 de julio de 2025 por el Reglamento (UE) 2024/3228.</li>
+                    <li><strong>Vía judicial:</strong> Sin perjuicio de lo anterior, el consumidor conserva en todo momento su derecho a acudir a los Juzgados y Tribunales competentes de su domicilio habitual.</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <a onclick="showSection('quienes-somos')">Quiénes Somos</a>
+                <a onclick="showSection('faq')">Preguntas Frecuentes</a>
+                <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer">Nuestro Instagram</a>
+            </div>
+            <div class="footer-col">
+                <a onclick="showSection('aviso-legal')">Aviso Legal</a>
+                <a onclick="showSection('terminos-condiciones')">Términos y Condiciones</a>
+                <a onclick="showSection('politica-privacidad')">Política de Privacidad y Cookies</a>
+            </div>
+            <div class="footer-col">
+                <a onclick="showSection('envios-pagos')">Envíos y Pagos</a>
+                <a onclick="showSection('politica-compra')">Política de Compra</a>
+                <a onclick="showSection('reclamaciones')">Resolución de Conflictos</a>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 30px; font-size: 0.85rem; color: #888; border-top: 1px solid #444; padding-top: 15px;">
+            © El Rincón del Plato S.L. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
